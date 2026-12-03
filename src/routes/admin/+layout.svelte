@@ -1,5 +1,5 @@
 <script lang="ts">
-  import '../../admin.css';
+  import '../../styles/admin.css';
 
   export let data;
   let sidebarOpen = false;

@@ -1,4 +1,4 @@
-@import "tailwindcss" source("./routes/admin");
+@import "tailwindcss" source("../routes/admin");
 
 @theme {
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
