@@ -1,0 +1,13 @@
+@import "tailwindcss" source("./routes/admin");
+
+@theme {
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Legacy admin pages stay inside the new shell while they are being migrated. */
+.admin-shell { min-height: auto; background: transparent; }
+.admin-shell > .admin-header { display: none; }
+.admin-shell > .admin-main { width: 100%; max-width: none; margin: 0; padding: 0; }
+.admin-primary-action,
+.admin-primary-action:visited { color: #fff !important; background: #0f172a; }
+.admin-primary-action:hover { color: #fff !important; background: #1e293b; }
