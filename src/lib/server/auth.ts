@@ -46,10 +46,12 @@ export async function authenticateUser(email: string, password: string): Promise
 export async function registerUser(email: string, password: string, displayName: string): Promise<AuthUser> {
   if (!sql) throw new Error('Database is not configured');
   const passwordHash = await bcrypt.hash(password, 12);
-  const rows = await sql<AuthUser[]>`
+  await sql`
     INSERT INTO users (id, email, password_hash, display_name, role)
     VALUES (${randomUUID()}, ${email.toLowerCase()}, ${passwordHash}, ${displayName}, 'CUSTOMER')
-    RETURNING id, email, display_name AS "displayName", role
+  `;
+  const rows = await sql<AuthUser[]>`
+    SELECT id, email, display_name AS displayName, role FROM users WHERE email = ${email.toLowerCase()} LIMIT 1
   `;
   return rows[0];
 }
@@ -60,7 +62,7 @@ export async function createSession(userId: string) {
   const sessionId = randomUUID();
   await sql`
     INSERT INTO sessions (id, user_id, expires_at)
-    VALUES (${sessionId}, ${userId}, now() + ${SESSION_DAYS} * interval '1 day')
+    VALUES (${sessionId}, ${userId}, DATE_ADD(NOW(), INTERVAL ${SESSION_DAYS} DAY))
   `;
   return sessionId;
 }

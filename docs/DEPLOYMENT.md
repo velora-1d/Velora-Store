@@ -2,6 +2,8 @@
 
 ## Runtime
 
+The production database is MySQL. Set `DATABASE_URL` to a MySQL connection string.
+
 Build and run with Node.js:
 
 ```sh
@@ -25,7 +27,7 @@ Required server environment:
 
 - Health check: `GET /api/health`
 - Lynk webhook: `POST /api/webhooks/lynk`
-- Backup: `npm run db:backup`
+- Backup: `npm run db:backup` (requires `mysqldump`)
 - Restore (destructive and explicit): `CONFIRM_RESTORE=YES npm run db:restore -- backups/file.dump`
 
 Keep `.env`, database dumps, and API credentials out of version control. Configure the reverse proxy to terminate TLS and forward requests to the Node process.

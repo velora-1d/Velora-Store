@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import postgres from 'postgres';
+import mysql from 'mysql2/promise';
 
 function env(name) {
   if (process.env[name]) return process.env[name];
@@ -11,7 +11,7 @@ function env(name) {
 const url = env('DATABASE_URL');
 if (!url) throw new Error('DATABASE_URL is required. Copy .env.example to .env and set it first.');
 
-const sql = postgres(url, { prepare: false });
-await sql.unsafe(readFileSync(resolve(process.cwd(), 'db/seed.sql'), 'utf8'));
+const sql = await mysql.createConnection({ uri: url, multipleStatements: true });
+await sql.query(readFileSync(resolve(process.cwd(), 'db/seed.sql'), 'utf8'));
 await sql.end();
 console.log('Seeded Velora catalog.');

@@ -4,9 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "vite build && node scripts/copy-start.mjs",
+    "deploy:build": "npm run db:migrate && npm run build",
     "preview": "vite preview",
-    "start": "node build",
+    "start": "node build/start.mjs",
     "check": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json",
     "test": "vitest run",
     "db:migrate": "node scripts/migrate.mjs",
@@ -31,6 +32,6 @@
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "postgres": "^4.2.0"
+    "mysql2": "^3.26.1"
   }
 }

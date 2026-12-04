@@ -1,8 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { TransactionSql } from 'postgres';
-import { sql } from './db';
+import { sql, type TransactionSql } from './db';
 
 function localEnv(name: string) {
   try {
@@ -19,7 +18,7 @@ export async function createPendingOrder(productId: string, customerEmail: strin
   if (!sql) throw new Error('Database is not configured');
   return sql.begin(async (transaction) => {
     const products = await transaction<{ id: string; name: string; price: number; checkout_url: string }[]>`
-      SELECT id, name, price::float8, checkout_url FROM products
+      SELECT id, name, price, checkout_url FROM products
       WHERE id = ${productId} AND status = 'PUBLISHED' LIMIT 1
     `;
     const product = products[0];
@@ -39,7 +38,7 @@ export async function createPendingOrderFromCart(cartId: string, customerEmail: 
   if (!sql) throw new Error('Database is not configured');
   return sql.begin(async (transaction) => {
     const items = await transaction<{ id: string; name: string; price: number; quantity: number; block_id: string | null }[]>`
-      SELECT p.id, p.name, p.price::float8, ci.quantity, p.lynk_block_id AS block_id
+      SELECT p.id, p.name, p.price, ci.quantity, p.lynk_block_id AS block_id
       FROM cart_items ci JOIN products p ON p.id = ci.product_id
       JOIN carts c ON c.id = ci.cart_id
       WHERE ci.cart_id = ${cartId} AND c.status = 'OPEN' AND p.status = 'PUBLISHED'
@@ -60,12 +59,12 @@ export async function createPendingOrderFromCart(cartId: string, customerEmail: 
 export async function applyPaymentReceived(input: { eventId: string; refId: string; localOrderId?: string; grandTotal: number; customerEmail: string; payload: unknown }) {
   if (!sql) throw new Error('Database is not configured');
   return sql.begin(async (transaction) => {
-    const eventRows = await transaction<{ id: string }[]>`
+    const existingEvent = await transaction<{ id: string }[]>`SELECT id FROM payment_events WHERE provider_event_id = ${input.eventId} LIMIT 1`;
+    if (existingEvent.length) return { duplicate: true };
+    await transaction`
       INSERT INTO payment_events (id, provider, provider_event_id, event_type, payload)
       VALUES (${randomUUID()}, 'LYNK_ID', ${input.eventId}, 'payment.received', ${transaction.json(JSON.parse(JSON.stringify(input.payload)))})
-      ON CONFLICT (provider_event_id) DO NOTHING RETURNING id
     `;
-    if (!eventRows.length) return { duplicate: true };
     const localOrders = await transaction<{ id: string }[]>`SELECT id FROM orders WHERE id = ${input.localOrderId ?? input.refId} OR lynk_order_id = ${input.refId} LIMIT 1`;
     const order = localOrders[0];
     if (order) {
@@ -87,9 +86,9 @@ async function grantFulfillment(transaction: TransactionSql, orderId: string) {
   `;
   for (const item of items) {
     if (item.type === 'Digital') {
-      await transaction`INSERT INTO entitlements (id, order_id, product_id) VALUES (${randomUUID()}, ${orderId}, ${item.product_id}) ON CONFLICT (order_id, product_id) DO NOTHING`;
+      await transaction`INSERT IGNORE INTO entitlements (id, order_id, product_id) VALUES (${randomUUID()}, ${orderId}, ${item.product_id})`;
     } else {
-      await transaction`INSERT INTO fulfillments (id, order_id, status) VALUES (${randomUUID()}, ${orderId}, 'READY_TO_PACK') ON CONFLICT (order_id) DO NOTHING`;
+      await transaction`INSERT IGNORE INTO fulfillments (id, order_id, status) VALUES (${randomUUID()}, ${orderId}, 'READY_TO_PACK')`;
     }
   }
 }

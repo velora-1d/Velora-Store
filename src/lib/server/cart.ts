@@ -18,10 +18,9 @@ async function ensureCart(owner: CartOwner) {
   if (existing[0]) return existing[0];
 
   const guestToken = owner.userId ? null : owner.guestToken ?? randomUUID();
-  const rows = await sql<{ id: string; guest_token: string | null }[]>`
-    INSERT INTO carts (id, user_id, guest_token) VALUES (${randomUUID()}, ${owner.userId ?? null}, ${guestToken})
-    RETURNING id, guest_token
-  `;
+  const cartId = randomUUID();
+  await sql`INSERT INTO carts (id, user_id, guest_token) VALUES (${cartId}, ${owner.userId ?? null}, ${guestToken})`;
+  const rows = await sql<{ id: string; guest_token: string | null }[]>`SELECT id, guest_token FROM carts WHERE id = ${cartId} LIMIT 1`;
   return rows[0];
 }
 
@@ -29,7 +28,7 @@ export async function readCart(owner: CartOwner): Promise<CartSnapshot> {
   if (!sql) return { id: null, guestToken: owner.guestToken ?? null, items: [], count: 0, subtotal: 0, providerCartUrl: null };
   const cart = await ensureCart(owner);
   const items = await sql<CartItem[]>`
-    SELECT ci.id, ci.product_id AS "productId", p.lynk_block_id AS "blockId", p.name, p.price::float8, ci.quantity, p.image_url AS "imageUrl"
+    SELECT ci.id, ci.product_id AS productId, p.lynk_block_id AS blockId, p.name, p.price, ci.quantity, p.image_url AS imageUrl
     FROM cart_items ci JOIN products p ON p.id = ci.product_id
     WHERE ci.cart_id = ${cart.id} AND p.status = 'PUBLISHED' ORDER BY ci.created_at ASC
   `;
@@ -50,7 +49,7 @@ export async function addCartItem(owner: CartOwner, productId: string, quantity 
   if (!products[0]) throw new Error('Product not found');
   await sql`
     INSERT INTO cart_items (id, cart_id, product_id, quantity) VALUES (${randomUUID()}, ${cart.id}, ${productId}, ${Math.min(20, Math.max(1, quantity))})
-    ON CONFLICT (cart_id, product_id) DO UPDATE SET quantity = LEAST(20, cart_items.quantity + EXCLUDED.quantity), updated_at = now()
+    ON DUPLICATE KEY UPDATE quantity = LEAST(20, quantity + VALUES(quantity)), updated_at = now()
   `;
   await sql`UPDATE carts SET provider_cart_id = NULL, provider_cart_url = NULL, provider_expires_at = NULL, updated_at = now() WHERE id = ${cart.id}`;
   return readCart(owner);
@@ -84,7 +83,7 @@ export async function mergeGuestCartIntoUser(guestToken: string | undefined, use
     for (const item of guestItems) {
       await transaction`
         INSERT INTO cart_items (id, cart_id, product_id, quantity) VALUES (${randomUUID()}, ${targetId}, ${item.product_id}, ${item.quantity})
-        ON CONFLICT (cart_id, product_id) DO UPDATE SET quantity = LEAST(20, cart_items.quantity + EXCLUDED.quantity), updated_at = now()
+        ON DUPLICATE KEY UPDATE quantity = LEAST(20, quantity + VALUES(quantity)), updated_at = now()
       `;
     }
     await transaction`DELETE FROM carts WHERE id = ${guest[0].id}`;

@@ -20,7 +20,7 @@ export async function loadCatalogFromDatabase(): Promise<Product[] | null> {
 
   try {
     const rows = await sql<CatalogRow[]>`
-      SELECT id, slug, name, eyebrow, price::float8, original_price::float8, type, accent, mark, checkout_url, image_url
+      SELECT id, slug, name, eyebrow, price, original_price, type, accent, mark, checkout_url, image_url
       FROM products
       WHERE status = 'PUBLISHED'
       ORDER BY sort_order ASC, created_at DESC

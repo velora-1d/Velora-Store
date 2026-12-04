@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import postgres from 'postgres';
+import mysql from 'mysql2/promise';
 
 function env(name) {
   if (process.env[name]) return process.env[name];
@@ -16,12 +16,12 @@ const password = env('ADMIN_PASSWORD');
 if (!databaseUrl) throw new Error('DATABASE_URL is required.');
 if (!email || !password || password.length < 12) throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD (minimum 12 characters).');
 
-const sql = postgres(databaseUrl, { prepare: false });
+const sql = await mysql.createConnection(databaseUrl);
 const passwordHash = await bcrypt.hash(password, 12);
-await sql`
+await sql.execute(`
   INSERT INTO users (id, email, password_hash, display_name, role)
-  VALUES (${randomUUID()}, ${email}, ${passwordHash}, 'Velora Admin', 'ADMIN')
-  ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash, role = 'ADMIN', updated_at = now()
-`;
+  VALUES (?, ?, ?, 'Velora Admin', 'ADMIN')
+  ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), role = 'ADMIN', updated_at = now()
+`, [randomUUID(), email, passwordHash]);
 await sql.end();
 console.log(`Admin account ready for ${email}.`);

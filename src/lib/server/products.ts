@@ -63,7 +63,7 @@ function mapRow(row: ProductRow): ManagedProduct {
 export async function listManagedProducts() {
   if (!sql) return [];
   const rows = await sql<ProductRow[]>`
-    SELECT id, slug, name, eyebrow, description, price::float8, original_price::float8,
+    SELECT id, slug, name, eyebrow, description, price, original_price,
       type, status, accent, mark, checkout_url, lynk_block_id, image_url
     FROM products ORDER BY sort_order ASC, created_at DESC
   `;
@@ -73,7 +73,7 @@ export async function listManagedProducts() {
 export async function getManagedProduct(slugOrId: string) {
   if (!sql) return null;
   const rows = await sql<ProductRow[]>`
-    SELECT id, slug, name, eyebrow, description, price::float8, original_price::float8,
+    SELECT id, slug, name, eyebrow, description, price, original_price,
       type, status, accent, mark, checkout_url, lynk_block_id, image_url
     FROM products WHERE slug = ${slugOrId} OR id = ${slugOrId} LIMIT 1
   `;
@@ -144,12 +144,12 @@ export async function syncLynkProductsToDatabase(items: Product[]) {
         'PUBLISHED', ${item.accent}, ${item.mark}, ${item.checkoutUrl}, ${item.id},
         NULLIF(${item.imageUrl ?? ''}, '')
       )
-      ON CONFLICT (id) DO UPDATE SET
-        price = EXCLUDED.price,
-        original_price = EXCLUDED.original_price,
-        checkout_url = EXCLUDED.checkout_url,
-        lynk_block_id = EXCLUDED.lynk_block_id,
-        image_url = COALESCE(NULLIF(products.image_url, ''), EXCLUDED.image_url),
+      ON DUPLICATE KEY UPDATE
+        price = VALUES(price),
+        original_price = VALUES(original_price),
+        checkout_url = VALUES(checkout_url),
+        lynk_block_id = VALUES(lynk_block_id),
+        image_url = COALESCE(NULLIF(image_url, ''), VALUES(image_url)),
         updated_at = now()
     `;
   }

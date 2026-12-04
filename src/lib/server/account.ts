@@ -5,8 +5,8 @@ export async function claimCustomerOrders(userId: string, email: string) {
   await sql.begin(async (transaction) => {
     await transaction`UPDATE orders SET user_id = ${userId} WHERE user_id IS NULL AND lower(customer_email) = lower(${email})`;
     await transaction`
-      UPDATE entitlements e SET user_id = ${userId}
-      FROM orders o WHERE e.order_id = o.id AND o.user_id = ${userId} AND e.user_id IS NULL
+      UPDATE entitlements e JOIN orders o ON e.order_id = o.id SET e.user_id = ${userId}
+      WHERE o.user_id = ${userId} AND e.user_id IS NULL
     `;
   });
 }
@@ -16,7 +16,7 @@ export async function listCustomerOrders(userId: string, email: string) {
   const orders = await sql<{
     id: string; status: string; total_amount: number; created_at: string; item_count: number;
   }[]>`
-    SELECT o.id, o.status, o.total_amount::float8, o.created_at::text, count(oi.id)::int AS item_count
+    SELECT o.id, o.status, o.total_amount, o.created_at, count(oi.id) AS item_count
     FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id
     WHERE o.user_id = ${userId} OR lower(o.customer_email) = lower(${email})
     GROUP BY o.id ORDER BY o.created_at DESC
