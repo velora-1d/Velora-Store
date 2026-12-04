@@ -3,6 +3,7 @@ import { sql } from './db';
 
 type CatalogRow = {
   id: string;
+  slug: string;
   name: string;
   eyebrow: string;
   price: number;
@@ -19,7 +20,7 @@ export async function loadCatalogFromDatabase(): Promise<Product[] | null> {
 
   try {
     const rows = await sql<CatalogRow[]>`
-      SELECT id, name, eyebrow, price::float8, original_price::float8, type, accent, mark, checkout_url, image_url
+      SELECT id, slug, name, eyebrow, price::float8, original_price::float8, type, accent, mark, checkout_url, image_url
       FROM products
       WHERE status = 'PUBLISHED'
       ORDER BY sort_order ASC, created_at DESC
@@ -29,6 +30,7 @@ export async function loadCatalogFromDatabase(): Promise<Product[] | null> {
 
     return rows.map((row) => ({
       id: row.id,
+      slug: row.slug,
       name: row.name,
       eyebrow: row.eyebrow,
       price: row.price,

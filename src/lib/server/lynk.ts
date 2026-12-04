@@ -47,7 +47,7 @@ function mapBlock(block: LynkBlock, index: number): Product {
 }
 
 export async function fetchLynkProducts(fetchFn: typeof fetch): Promise<Product[] | null> {
-  const apiKey = process.env.LYNK_API_KEY?.trim() ?? readLocalApiKey();
+  const apiKey = getLynkApiKey();
   if (!apiKey) return null;
 
   const response = await fetchFn('https://api.lynk.id/v1/blocks?limit=100', {
@@ -67,6 +67,10 @@ export async function fetchLynkProducts(fetchFn: typeof fetch): Promise<Product[
   }
 
   return payload.data.items.map(mapBlock);
+}
+
+export function getLynkApiKey() {
+  return process.env.LYNK_API_KEY?.trim() ?? readLocalApiKey();
 }
 
 function readLocalApiKey() {

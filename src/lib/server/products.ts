@@ -70,12 +70,12 @@ export async function listManagedProducts() {
   return rows.map(mapRow);
 }
 
-export async function getManagedProduct(slug: string) {
+export async function getManagedProduct(slugOrId: string) {
   if (!sql) return null;
   const rows = await sql<ProductRow[]>`
     SELECT id, slug, name, eyebrow, description, price::float8, original_price::float8,
       type, status, accent, mark, checkout_url, lynk_block_id, image_url
-    FROM products WHERE slug = ${slug} LIMIT 1
+    FROM products WHERE slug = ${slugOrId} OR id = ${slugOrId} LIMIT 1
   `;
   return rows[0] ? mapRow(rows[0]) : null;
 }
