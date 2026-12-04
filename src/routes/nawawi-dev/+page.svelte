@@ -7,6 +7,7 @@
   let mcpTokens: { token_prefix: string; created_at: string; revoked_at: string | null }[] = [];
   let newMcpToken = '';
   let generatingMcpToken = false;
+  let copiedMcpValue = '';
 
   onMount(async () => {
     const response = await fetch('/api/admin/mcp-token');
@@ -31,7 +32,31 @@
   }
 
   async function copyMcpValue(value: string) {
-    await navigator.clipboard.writeText(value);
+    if (!value) return;
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = value;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      textarea.remove();
+      if (!copied) return;
+    }
+
+    copiedMcpValue = value;
+    window.setTimeout(() => {
+      if (copiedMcpValue === value) copiedMcpValue = '';
+    }, 1600);
   }
 </script>
 
@@ -68,8 +93,8 @@
       <button class="rounded-xl bg-slate-950 px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-50" disabled={generatingMcpToken} on:click={generateMcpToken}>{generatingMcpToken ? 'Membuat…' : 'Generate Bearer Token'}</button>
     </div>
     <div class="mt-5 grid gap-4 lg:grid-cols-2">
-      <div><label class="text-xs font-bold uppercase tracking-wider text-slate-400" for="mcp-url">MCP URL</label><div class="mt-2 flex gap-2"><input id="mcp-url" readonly value={mcpUrl} class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700" /><button class="rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50" on:click={() => copyMcpValue(mcpUrl)}>Copy</button></div></div>
-      <div><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Bearer Token</p>{#if newMcpToken}<div class="mt-2 flex gap-2"><input readonly value={newMcpToken} class="min-w-0 flex-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-slate-700" /><button class="rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50" on:click={() => copyMcpValue(newMcpToken)}>Copy</button></div><p class="mt-2 text-xs text-amber-700">Simpan token ini sekarang. Token hanya ditampilkan penuh saat dibuat.</p>{:else}<p class="mt-2 text-sm text-slate-500">Belum ada token baru. Token lama hanya ditampilkan sebagai prefix.</p>{/if}</div>
+      <div><label class="text-xs font-bold uppercase tracking-wider text-slate-400" for="mcp-url">MCP URL</label><div class="mt-2 flex gap-2"><input id="mcp-url" readonly value={mcpUrl} class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700" /><button class="rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50" on:click={() => copyMcpValue(mcpUrl)}>{copiedMcpValue === mcpUrl ? 'Tersalin' : 'Copy'}</button></div></div>
+      <div><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Bearer Token</p>{#if newMcpToken}<div class="mt-2 flex gap-2"><input readonly value={newMcpToken} class="min-w-0 flex-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-slate-700" /><button class="rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50" on:click={() => copyMcpValue(newMcpToken)}>{copiedMcpValue === newMcpToken ? 'Tersalin' : 'Copy'}</button></div><p class="mt-2 text-xs text-amber-700">Simpan token ini sekarang. Token hanya ditampilkan penuh saat dibuat.</p>{:else}<p class="mt-2 text-sm text-slate-500">Belum ada token baru. Token lama hanya ditampilkan sebagai prefix.</p>{/if}</div>
     </div>
     {#if mcpTokens.length}<div class="mt-5 border-t border-slate-100 pt-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Token terdaftar</p><div class="mt-2 flex flex-wrap gap-2">{#each mcpTokens as token}<span class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600">{token.token_prefix}…</span>{/each}</div></div>{/if}
   </section>
