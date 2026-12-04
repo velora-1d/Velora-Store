@@ -52,6 +52,6 @@
       </div>
       <button type="submit">Masuk ke dashboard <span>→</span></button>
     </form>
-    <a class="auth-back" href="/">← Kembali ke storefront</a>
+    <a class="auth-back" href="/">← Kembali ke toko</a>
   </section>
 </main>

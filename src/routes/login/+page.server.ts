@@ -1,6 +1,12 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { authenticateUser, createSession, setSessionCookie } from '../../lib/server/auth';
 
+export function load({ locals }) {
+  if (locals.user?.role === 'ADMIN') throw redirect(303, '/nawawi-dev');
+  if (locals.user?.role === 'CUSTOMER') throw redirect(303, '/akun');
+  return {};
+}
+
 export const actions = {
   default: async ({ request, cookies }) => {
     const form = await request.formData();
@@ -18,6 +24,6 @@ export const actions = {
 
     const sessionId = await createSession(user.id);
     setSessionCookie(cookies, sessionId);
-    throw redirect(303, '/admin');
+    throw redirect(303, '/nawawi-dev');
   }
 };
