@@ -51,7 +51,7 @@ Goals:
 - Katalog produk digital/fisik.
 - Search, filter kategori, dan product detail.
 - Redirect checkout Lynk.id serta cart multi-produk.
-- Auth customer/admin dan role authorization.
+- Auth customer/nawawi-dev dan role authorization.
 - Riwayat order customer.
 - Webhook payment dan payment event log.
 - Digital entitlement dan physical fulfillment status.
@@ -80,12 +80,12 @@ Goals:
 
 ### Admin routes
 
-- `/admin` — sales, paid orders, pending fulfillment, alerts.
-- `/admin/products` — produk lokal, kategori, mapping Lynk.
-- `/admin/orders` — payment dan fulfillment workflow.
-- `/admin/users` — customer dan entitlement.
-- `/admin/reports` — sales dan fulfillment metrics.
-- `/admin/audit` — perubahan sensitif dan payment events.
+- `/nawawi-dev` — sales, paid orders, pending fulfillment, alerts.
+- `/nawawi-dev/products` — produk lokal, kategori, mapping Lynk.
+- `/nawawi-dev/orders` — payment dan fulfillment workflow.
+- `/nawawi-dev/users` — customer dan entitlement.
+- `/nawawi-dev/reports` — sales dan fulfillment metrics.
+- `/nawawi-dev/audit` — perubahan sensitif dan payment events.
 
 ### Electro design contract
 

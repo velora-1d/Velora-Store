@@ -5,7 +5,7 @@ Status: Phase 0 through Phase 6 implementation complete; Phase 7 next. Digital s
 ## Target architecture
 
 ```text
-SvelteKit storefront/admin
+SvelteKit storefront/nawawi-dev
         ↓ server load/actions/API
 PostgreSQL ← auth, catalog, orders, fulfillment, audit
         ↓
@@ -54,7 +54,7 @@ Exit criteria:
 
 Status: implementation complete. Run `ADMIN_EMAIL=... ADMIN_PASSWORD=... npm run db:create-admin` once to create the first admin.
 
-Goal: make `/admin` a protected real application area.
+Goal: make `/nawawi-dev` a protected real application area.
 
 Deliverables:
 
@@ -62,7 +62,7 @@ Deliverables:
 - Hash passwords and create `httpOnly`, `secure` production sessions.
 - Add logout and session expiry.
 - Add `admin` role checks in server hooks/load functions.
-- Redirect unauthenticated users from `/admin/*` to `/login`.
+- Redirect unauthenticated users from `/nawawi-dev/*` to `/login`.
 - Add initial admin seed or one-time setup command.
 - Add rate limiting and generic login error messages.
 
@@ -81,7 +81,7 @@ Goal: replace static admin cards with CRUD workflows.
 Deliverables:
 
 - Add `/produk` and `/produk/[slug]` routes.
-- Add `/admin/products` list, create, edit, publish/unpublish, and archive actions.
+- Add `/nawawi-dev/products` list, create, edit, publish/unpublish, and archive actions.
 - Map local products to `lynk_block_id` and checkout URL.
 - Add categories, price display, product type, cover image, and delivery metadata.
 - Add server-side validation and optimistic UI only where safe.
@@ -145,12 +145,12 @@ Goal: turn the admin mockup into operational tooling.
 
 Routes:
 
-- `/admin` — metrics, alerts, recent orders.
-- `/admin/products` — catalog CRUD and Lynk mapping.
-- `/admin/orders` — payment and fulfillment queue.
-- `/admin/users` — customers and entitlements.
-- `/admin/reports` — sales and fulfillment metrics.
-- `/admin/audit` — admin changes and payment events.
+- `/nawawi-dev` — metrics, alerts, recent orders.
+- `/nawawi-dev/products` — catalog CRUD and Lynk mapping.
+- `/nawawi-dev/orders` — payment and fulfillment queue.
+- `/nawawi-dev/users` — customers and entitlements.
+- `/nawawi-dev/reports` — sales and fulfillment metrics.
+- `/nawawi-dev/audit` — admin changes and payment events.
 
 Deliverables:
 
