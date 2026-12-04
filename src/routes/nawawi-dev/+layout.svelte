@@ -8,24 +8,29 @@
     {
       label: 'Workspace',
       items: [
-        { label: 'Overview', href: '/admin', icon: 'grid' },
-        { label: 'Orders', href: '/admin/orders', icon: 'receipt' },
-        { label: 'Products', href: '/admin/products', icon: 'box' },
-        { label: 'Fulfillment', href: '/admin/fulfillment', icon: 'truck' }
+        { label: 'Overview', href: '/nawawi-dev', icon: 'grid' },
+        { label: 'Orders', href: '/nawawi-dev/orders', icon: 'receipt' },
+        { label: 'Products', href: '/nawawi-dev/products', icon: 'box' },
+        { label: 'Pengiriman', href: '/nawawi-dev/fulfillment', icon: 'truck' }
       ]
     },
     {
       label: 'Insights',
       items: [
-        { label: 'Users', href: '/admin/users', icon: 'users' },
-        { label: 'Reports', href: '/admin/reports', icon: 'chart' },
-        { label: 'Audit log', href: '/admin/audit', icon: 'shield' }
+        { label: 'Users', href: '/nawawi-dev/users', icon: 'users' },
+        { label: 'Reports', href: '/nawawi-dev/reports', icon: 'chart' },
+        { label: 'Audit log', href: '/nawawi-dev/audit', icon: 'shield' }
       ]
     }
   ];
+  const mobileNav = [
+    { label: 'Ringkasan', href: '/nawawi-dev', icon: 'grid' },
+    { label: 'Order', href: '/nawawi-dev/orders', icon: 'receipt' },
+    { label: 'Produk', href: '/nawawi-dev/products', icon: 'box' }
+  ];
 
   function isActive(href: string) {
-    return href === '/admin' ? data.pathname === '/admin' : data.pathname.startsWith(href);
+    return href === '/nawawi-dev' ? data.pathname === '/nawawi-dev' : data.pathname.startsWith(href);
   }
 </script>
 
@@ -38,9 +43,9 @@
     <button class="fixed inset-0 z-30 bg-slate-950/40 xl:hidden" aria-label="Tutup menu" on:click={() => (sidebarOpen = false)}></button>
   {/if}
 
-  <aside class:translate-x-0={sidebarOpen} class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-200 xl:translate-x-0">
+  <aside id="admin-sidebar" class:translate-x-0={sidebarOpen} class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-200 xl:translate-x-0">
     <div class="flex h-20 items-center justify-between border-b border-slate-100 px-6">
-      <a href="/admin" class="text-xl font-black tracking-tight text-slate-950">velora<span class="text-orange-500">.</span><span class="ml-2 text-xs font-semibold uppercase tracking-[.16em] text-slate-400">admin</span></a>
+      <a href="/nawawi-dev" class="flex items-center gap-2 text-xl font-black tracking-tight text-slate-950"><img src="/velora-logo.png" alt="Velora" class="h-14 w-14 object-contain" /><span class="text-xs font-semibold uppercase tracking-[.16em] text-slate-400">admin</span></a>
       <button class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 xl:hidden" aria-label="Tutup menu" on:click={() => (sidebarOpen = false)}>×</button>
     </div>
 
@@ -75,9 +80,9 @@
   </aside>
 
   <div class="xl:pl-72">
-    <header class="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-8">
+    <header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:h-20 sm:px-8">
       <div class="flex items-center gap-3">
-        <button class="rounded-xl border border-slate-200 p-2 text-slate-600 xl:hidden" aria-label="Buka menu" on:click={() => (sidebarOpen = true)}><span class="text-xl">☰</span></button>
+        <a href="/nawawi-dev" class="flex items-center gap-2 xl:hidden"><img src="/velora-logo.png" alt="" class="h-10 w-10 object-contain" /><span class="text-sm font-bold text-slate-900">Velora Admin</span></a>
         <div class="hidden items-center gap-2 rounded-xl bg-slate-50 px-4 py-2.5 text-sm text-slate-400 md:flex"><span>⌕</span><span>Cari di dashboard...</span><kbd class="ml-8 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px]">⌘ K</kbd></div>
       </div>
       <div class="flex items-center gap-3 sm:gap-5">
@@ -86,6 +91,23 @@
       </div>
     </header>
 
-    <main class="w-full px-4 py-7 sm:px-8 sm:py-10 xl:px-10 2xl:px-12"><slot /></main>
+    <main class="w-full px-4 py-7 pb-28 sm:px-8 sm:py-10 sm:pb-28 xl:px-10 xl:pb-10 2xl:px-12"><slot /></main>
   </div>
+
+  {#if !sidebarOpen}
+    <nav class="admin-mobile-bar fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-slate-200 bg-white px-2 pt-1 xl:hidden" aria-label="Navigasi admin mobile">
+      {#each mobileNav as item}
+        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} class:!text-orange-600={isActive(item.href)} class="flex min-h-14 flex-col items-center justify-center gap-1 text-slate-500 transition-colors">
+          {#if item.icon === 'grid'}<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>{/if}
+          {#if item.icon === 'receipt'}<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><path d="M8 8h8M8 12h8"/></svg>{/if}
+          {#if item.icon === 'box'}<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/></svg>{/if}
+          <span class="text-[10px] font-semibold leading-none">{item.label}</span>
+        </a>
+      {/each}
+      <button type="button" aria-controls="admin-sidebar" aria-expanded={sidebarOpen} class="flex min-h-14 flex-col items-center justify-center gap-1 text-slate-500" on:click={() => (sidebarOpen = true)}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span class="text-[10px] font-semibold leading-none">Menu</span>
+      </button>
+    </nav>
+  {/if}
 </div>

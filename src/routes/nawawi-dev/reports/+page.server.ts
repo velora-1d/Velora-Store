@@ -1,7 +1,7 @@
-import { redirect } from '@sveltejs/kit';
 import { getSalesReport } from '../../../lib/server/admin';
+import { requireAdmin } from '../../../lib/server/route-access';
 
 export async function load({ locals }) {
-  if (!locals.user || locals.user.role !== 'ADMIN') throw redirect(303, '/login');
+  requireAdmin(locals.user);
   return { report: await getSalesReport() };
 }

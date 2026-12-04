@@ -1,4 +1,4 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import {
   archiveProduct,
   createProduct,
@@ -9,12 +9,9 @@ import {
 } from '../../../lib/server/products';
 import { writeAuditLog } from '../../../lib/server/admin';
 import { fetchLynkProducts } from '../../../lib/server/lynk';
+import { requireAdmin } from '../../../lib/server/route-access';
 
 type ProductFormInput = ProductInput & { id: string };
-
-function requireAdmin(locals: App.Locals) {
-  if (!locals.user || locals.user.role !== 'ADMIN') throw redirect(303, '/login');
-}
 
 function inputFrom(form: FormData): ProductFormInput {
   return {
@@ -44,7 +41,7 @@ function validate(input: ProductFormInput) {
 }
 
 export async function load({ locals, fetch }) {
-  requireAdmin(locals);
+  requireAdmin(locals.user);
   const [products, lynkProducts] = await Promise.all([
     listManagedProducts(),
     fetchLynkProducts(fetch).catch(() => null)
@@ -57,7 +54,7 @@ export async function load({ locals, fetch }) {
 
 export const actions = {
   save: async ({ request, locals }) => {
-    requireAdmin(locals);
+    requireAdmin(locals.user);
     const input = inputFrom(await request.formData());
     const validationError = validate(input);
     if (validationError) return fail(400, { error: validationError, input });
@@ -76,7 +73,7 @@ export const actions = {
     }
   },
   archive: async ({ request, locals }) => {
-    requireAdmin(locals);
+    requireAdmin(locals.user);
     const form = await request.formData();
     const id = String(form.get('id') ?? '');
     if (!id) return fail(400, { error: 'Produk tidak ditemukan.' });
@@ -85,7 +82,7 @@ export const actions = {
     return { success: true };
   },
   syncLynk: async ({ locals, fetch }) => {
-    requireAdmin(locals);
+    requireAdmin(locals.user);
     try {
       const lynkProducts = await fetchLynkProducts(fetch);
       if (!lynkProducts?.length) {

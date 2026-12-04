@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatIDR } from '../../../lib/products';
+  import ProductAdLink from '../../../lib/components/ProductAdLink.svelte';
   import type { ManagedProduct } from '../../../lib/server/products';
 
   export let data;
@@ -317,7 +318,7 @@
     <div>
       <p class="mb-2 text-xs font-bold uppercase tracking-[.18em] text-orange-600">Catalog management</p>
       <h1 class="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Products</h1>
-      <p class="mt-2 text-sm text-slate-500">Kelola produk digital dan fisik yang tampil di storefront.</p>
+      <p class="mt-2 text-sm text-slate-500">Kelola produk digital dan fisik yang tampil di toko.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2.5">
       {#if data.lynkProducts.length > 0}
@@ -437,6 +438,11 @@
             <p class="text-[10px] font-bold uppercase tracking-[.12em] text-orange-600">{product.eyebrow}</p>
             <h2 class="mt-1 line-clamp-2 min-h-[2.25rem] text-[13px] font-bold leading-snug text-slate-900">{product.name}</h2>
             <p class="mt-0.5 truncate text-[11px] text-slate-400">/produk/{product.slug}</p>
+            {#if product.status === 'PUBLISHED'}
+              <ProductAdLink productId={product.id} productSlug={product.slug} />
+            {:else}
+              <p class="mt-2 text-[10px] font-medium text-slate-400">Terbitkan produk untuk membuat link iklan.</p>
+            {/if}
 
             <div class="mt-3 flex flex-wrap items-baseline gap-1.5">
               <strong class="text-sm font-extrabold text-slate-950">{formatIDR(product.price)}</strong>
@@ -451,8 +457,8 @@
                 target="_blank"
                 rel="noreferrer"
                 class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-                title="Lihat di storefront"
-                aria-label={`Lihat ${product.name} di storefront`}
+                title="Lihat di toko"
+                aria-label={`Lihat ${product.name} di toko`}
               >
                 <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M14 3h3v3" />

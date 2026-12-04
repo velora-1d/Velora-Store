@@ -1,19 +1,16 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import { fulfillmentStatuses, listFulfillments, updateFulfillment, type FulfillmentStatus } from '../../../lib/server/fulfillment';
 import { writeAuditLog } from '../../../lib/server/admin';
-
-function requireAdmin(locals: App.Locals) {
-  if (!locals.user || locals.user.role !== 'ADMIN') throw redirect(303, '/login');
-}
+import { requireAdmin } from '../../../lib/server/route-access';
 
 export async function load({ locals }) {
-  requireAdmin(locals);
+  requireAdmin(locals.user);
   return { fulfillments: await listFulfillments(), statuses: fulfillmentStatuses };
 }
 
 export const actions = {
   update: async ({ request, locals }) => {
-    requireAdmin(locals);
+    requireAdmin(locals.user);
     const form = await request.formData();
     const id = String(form.get('id') ?? '');
     const status = String(form.get('status') ?? '') as FulfillmentStatus;

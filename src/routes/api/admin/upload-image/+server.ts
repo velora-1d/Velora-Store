@@ -6,9 +6,8 @@ import { resolve } from 'node:path';
 const MAX_BYTES = 2 * 1024 * 1024;
 
 export async function POST({ request, locals }) {
-  if (!locals.user || locals.user.role !== 'ADMIN') {
-    return json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  if (!locals.user) return json({ error: 'Login admin diperlukan.' }, { status: 401 });
+  if (locals.user.role !== 'ADMIN') return json({ error: 'Akses khusus admin.' }, { status: 403 });
 
   const form = await request.formData();
   const file = form.get('file');
