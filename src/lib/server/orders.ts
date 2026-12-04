@@ -15,7 +15,7 @@ function localEnv(name: string) {
 
 export const lynkMerchantKey = process.env.LYNK_MERCHANT_KEY?.trim() ?? localEnv('LYNK_MERCHANT_KEY');
 
-export async function createPendingOrder(productId: string, customerEmail: string) {
+export async function createPendingOrder(productId: string, customerEmail: string, userId?: string) {
   if (!sql) throw new Error('Database is not configured');
   return sql.begin(async (transaction) => {
     const products = await transaction<{ id: string; name: string; price: number; checkout_url: string }[]>`
@@ -25,13 +25,35 @@ export async function createPendingOrder(productId: string, customerEmail: strin
     const product = products[0];
     if (!product) throw new Error('Product not found');
     const orderId = randomUUID();
-    await transaction`INSERT INTO orders (id, customer_email, status, total_amount) VALUES (${orderId}, ${customerEmail}, 'PENDING', ${product.price})`;
+    await transaction`INSERT INTO orders (id, user_id, customer_email, status, total_amount) VALUES (${orderId}, ${userId ?? null}, ${customerEmail}, 'PENDING', ${product.price})`;
     await transaction`INSERT INTO order_items (id, order_id, product_id, product_name, quantity, unit_amount) VALUES (${randomUUID()}, ${orderId}, ${product.id}, ${product.name}, 1, ${product.price})`;
     await transaction`INSERT INTO payments (id, order_id, provider, status, amount) VALUES (${randomUUID()}, ${orderId}, 'LYNK_ID', 'PENDING', ${product.price})`;
     const url = new URL(product.checkout_url);
     url.searchParams.set('utm_source', 'velora');
     url.searchParams.set('utm_content', orderId);
     return { orderId, checkoutUrl: url.toString() };
+  });
+}
+
+export async function createPendingOrderFromCart(cartId: string, customerEmail: string, userId?: string) {
+  if (!sql) throw new Error('Database is not configured');
+  return sql.begin(async (transaction) => {
+    const items = await transaction<{ id: string; name: string; price: number; quantity: number; block_id: string | null }[]>`
+      SELECT p.id, p.name, p.price::float8, ci.quantity, p.lynk_block_id AS block_id
+      FROM cart_items ci JOIN products p ON p.id = ci.product_id
+      JOIN carts c ON c.id = ci.cart_id
+      WHERE ci.cart_id = ${cartId} AND c.status = 'OPEN' AND p.status = 'PUBLISHED'
+      ORDER BY ci.created_at ASC
+    `;
+    if (!items.length || items.some((item) => !item.block_id)) throw new Error('Cart is empty or contains an unsupported product');
+    const orderId = randomUUID();
+    const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    await transaction`INSERT INTO orders (id, user_id, customer_email, status, total_amount) VALUES (${orderId}, ${userId ?? null}, ${customerEmail}, 'PENDING', ${total})`;
+    for (const item of items) {
+      await transaction`INSERT INTO order_items (id, order_id, product_id, product_name, quantity, unit_amount) VALUES (${randomUUID()}, ${orderId}, ${item.id}, ${item.name}, ${item.quantity}, ${item.price})`;
+    }
+    await transaction`INSERT INTO payments (id, order_id, provider, status, amount) VALUES (${randomUUID()}, ${orderId}, 'LYNK_ID', 'PENDING', ${total})`;
+    return { orderId, items };
   });
 }
 
