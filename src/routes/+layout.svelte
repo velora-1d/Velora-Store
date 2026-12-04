@@ -1,5 +1,6 @@
 <script>
   import '../styles/app.css';
+  import '../styles/storefront-refresh.css';
 </script>
 
 <svelte:head>

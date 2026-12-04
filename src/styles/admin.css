@@ -1,7 +1,11 @@
-@import "tailwindcss" source("../routes/admin");
+@import "tailwindcss" source("../routes/nawawi-dev");
 
 @theme {
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.admin-mobile-bar {
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
 }
 
 /* Legacy admin pages stay inside the new shell while they are being migrated. */
