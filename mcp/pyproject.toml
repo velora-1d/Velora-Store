@@ -1,0 +1,10 @@
+[project]
+name = "velora-store-mcp"
+version = "0.1.0"
+description = "Velora Store context and Meta Ads MCP server"
+requires-python = ">=3.11"
+dependencies = [
+  "httpx>=0.28.1",
+  "mcp[cli]>=1.6.0",
+  "python-dotenv>=1.0.1",
+]

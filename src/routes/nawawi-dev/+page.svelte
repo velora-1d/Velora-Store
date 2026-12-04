@@ -1,6 +1,38 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { formatIDR } from '../../lib/products';
   export let data;
+
+  let mcpUrl = '';
+  let mcpTokens: { token_prefix: string; created_at: string; revoked_at: string | null }[] = [];
+  let newMcpToken = '';
+  let generatingMcpToken = false;
+
+  onMount(async () => {
+    const response = await fetch('/api/admin/mcp-token');
+    if (response.ok) {
+      const result = await response.json();
+      mcpUrl = result.url;
+      mcpTokens = result.tokens;
+    }
+  });
+
+  async function generateMcpToken() {
+    generatingMcpToken = true;
+    newMcpToken = '';
+    const response = await fetch('/api/admin/mcp-token', { method: 'POST' });
+    if (response.ok) {
+      const result = await response.json();
+      mcpUrl = result.url;
+      newMcpToken = result.token;
+      mcpTokens = [{ token_prefix: result.token.slice(0, 12), created_at: new Date().toISOString(), revoked_at: null }, ...mcpTokens];
+    }
+    generatingMcpToken = false;
+  }
+
+  async function copyMcpValue(value: string) {
+    await navigator.clipboard.writeText(value);
+  }
 </script>
 
 <svelte:head><title>Overview — Velora Admin</title></svelte:head>
@@ -29,4 +61,16 @@
   </section>
 
   <section><div class="mb-4"><p class="mb-1 text-xs font-bold uppercase tracking-[.18em] text-slate-400">Aksi cepat</p><h2 class="text-lg font-bold text-slate-950">Kelola toko</h2></div><div class="grid gap-3 sm:grid-cols-3"><a href="/nawawi-dev/products" class="rounded-2xl bg-orange-500 p-5 text-white transition hover:bg-orange-600"><span class="text-2xl">＋</span><p class="mt-7 text-sm font-bold">Tambah produk</p><p class="mt-1 text-xs text-orange-100">Update catalog Velora</p></a><a href="/nawawi-dev/orders" class="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-slate-300 hover:shadow-sm"><span class="text-2xl">▤</span><p class="mt-7 text-sm font-bold text-slate-900">Cek orders</p><p class="mt-1 text-xs text-slate-400">Pantau pembayaran masuk</p></a><a href="/nawawi-dev/fulfillment" class="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-slate-300 hover:shadow-sm"><span class="text-2xl">⌁</span><p class="mt-7 text-sm font-bold text-slate-900">Pengiriman</p><p class="mt-1 text-xs text-slate-400">Proses pengiriman fisik</p></a></div></section>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div><p class="mb-1 text-xs font-bold uppercase tracking-[.18em] text-orange-600">AI connection</p><h2 class="text-lg font-bold text-slate-950">Velora MCP</h2><p class="mt-1 text-sm text-slate-500">Hubungkan AI agent ke katalog dan Meta Ads Velora.</p></div>
+      <button class="rounded-xl bg-slate-950 px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-50" disabled={generatingMcpToken} on:click={generateMcpToken}>{generatingMcpToken ? 'Membuat…' : 'Generate Bearer Token'}</button>
+    </div>
+    <div class="mt-5 grid gap-4 lg:grid-cols-2">
+      <div><label class="text-xs font-bold uppercase tracking-wider text-slate-400" for="mcp-url">MCP URL</label><div class="mt-2 flex gap-2"><input id="mcp-url" readonly value={mcpUrl} class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700" /><button class="rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50" on:click={() => copyMcpValue(mcpUrl)}>Copy</button></div></div>
+      <div><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Bearer Token</p>{#if newMcpToken}<div class="mt-2 flex gap-2"><input readonly value={newMcpToken} class="min-w-0 flex-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-slate-700" /><button class="rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50" on:click={() => copyMcpValue(newMcpToken)}>Copy</button></div><p class="mt-2 text-xs text-amber-700">Simpan token ini sekarang. Token hanya ditampilkan penuh saat dibuat.</p>{:else}<p class="mt-2 text-sm text-slate-500">Belum ada token baru. Token lama hanya ditampilkan sebagai prefix.</p>{/if}</div>
+    </div>
+    {#if mcpTokens.length}<div class="mt-5 border-t border-slate-100 pt-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Token terdaftar</p><div class="mt-2 flex flex-wrap gap-2">{#each mcpTokens as token}<span class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600">{token.token_prefix}…</span>{/each}</div></div>{/if}
+  </section>
 </div>
