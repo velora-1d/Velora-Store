@@ -21,6 +21,12 @@
         { label: 'Reports', href: '/nawawi-dev/reports', icon: 'chart' },
         { label: 'Audit log', href: '/nawawi-dev/audit', icon: 'shield' }
       ]
+    },
+    {
+      label: 'Connections',
+      items: [
+        { label: 'MCP', href: '/nawawi-dev#mcp', icon: 'plug' }
+      ]
     }
   ];
   const mobileNav = [
@@ -30,6 +36,7 @@
   ];
 
   function isActive(href: string) {
+    if (href.includes('#')) return false;
     return href === '/nawawi-dev' ? data.pathname === '/nawawi-dev' : data.pathname.startsWith(href);
   }
 </script>
@@ -63,6 +70,7 @@
                 {#if item.icon === 'users'}<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20c.4-3.3 2.4-5 6-5s5.6 1.7 6 5M16 6.5a3 3 0 0 1 0 5.8M17 15c2.4.4 3.7 2 4 5"/></svg>{/if}
                 {#if item.icon === 'chart'}<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h17"/><path d="m7 15 3-4 3 2 5-7"/></svg>{/if}
                 {#if item.icon === 'shield'}<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 6v5c0 5-3.3 8.3-8 10-4.7-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>{/if}
+                {#if item.icon === 'plug'}<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M8 7h8v4a4 4 0 0 1-8 0V7Z"/><path d="M12 15v6M8 21h8"/></svg>{/if}
                 <span>{item.label}</span>
               </a>
             {/each}
